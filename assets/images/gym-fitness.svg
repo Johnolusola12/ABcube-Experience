@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="100%" height="100%">
+  <defs>
+    <linearGradient id="gymBgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#121619"/>
+      <stop offset="60%" stop-color="#182024"/>
+      <stop offset="100%" stop-color="#0A0D0E"/>
+    </linearGradient>
+    <linearGradient id="gymFloorGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1A2421"/>
+      <stop offset="100%" stop-color="#0E1714"/>
+    </linearGradient>
+    <linearGradient id="metalPlateGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="50%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="goldBarGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E5C78A"/>
+      <stop offset="50%" stop-color="#B99A62"/>
+      <stop offset="100%" stop-color="#8C6E38"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Gym Interior Background with Acoustic Wall Panels -->
+  <rect width="1200" height="800" fill="url(#gymBgGrad)"/>
+
+  <!-- High-Density Rubber Impact Flooring -->
+  <polygon points="0,480 1200,480 1200,800 0,800" fill="url(#gymFloorGrad)"/>
+  <line x1="0" y1="480" x2="1200" y2="480" stroke="#B99A62" stroke-width="2"/>
+
+  <!-- Studio Mirrored Wall Reflection -->
+  <rect x="200" y="140" width="800" height="340" fill="#1E2A2E" opacity="0.6"/>
+  <line x1="200" y1="140" x2="1000" y2="140" stroke="#334155" stroke-width="3"/>
+  <line x1="600" y1="140" x2="600" y2="480" stroke="#334155" stroke-width="2"/>
+
+  <!-- Eleiko Olympic Lifting Barbell on Precision Rubber Platform -->
+  <g transform="translate(600, 620)">
+    <!-- Main Olympic Chrome Bar -->
+    <rect x="-420" y="-8" width="840" height="16" rx="4" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.5"/>
+    <!-- Knurled Grip Zones (Gold Tinted) -->
+    <rect x="-240" y="-8" width="160" height="16" fill="url(#goldBarGrad)" opacity="0.7"/>
+    <rect x="80" y="-8" width="160" height="16" fill="url(#goldBarGrad)" opacity="0.7"/>
+
+    <!-- Left Weight Plates (25kg Competition Bumper Plates) -->
+    <rect x="-420" y="-90" width="22" height="180" rx="8" fill="url(#metalPlateGrad)" stroke="#64748B" stroke-width="2"/>
+    <rect x="-395" y="-80" width="20" height="160" rx="7" fill="#173C32" stroke="#B99A62" stroke-width="2"/>
+    <rect x="-372" y="-70" width="18" height="140" rx="6" fill="url(#metalPlateGrad)" stroke="#64748B" stroke-width="2"/>
+    <rect x="-351" y="-20" width="14" height="40" rx="3" fill="#B99A62"/>
+
+    <!-- Right Weight Plates -->
+    <rect x="337" y="-20" width="14" height="40" rx="3" fill="#B99A62"/>
+    <rect x="354" y="-70" width="18" height="140" rx="6" fill="url(#metalPlateGrad)" stroke="#64748B" stroke-width="2"/>
+    <rect x="375" y="-80" width="20" height="160" rx="7" fill="#173C32" stroke="#B99A62" stroke-width="2"/>
+    <rect x="398" y="-90" width="22" height="180" rx="8" fill="url(#metalPlateGrad)" stroke="#64748B" stroke-width="2"/>
+  </g>
+
+  <!-- Pro Hex Dumbbells on Custom Storage Rack (Background Right) -->
+  <g transform="translate(980, 460)">
+    <rect x="-60" y="-120" width="120" height="14" fill="#334155"/>
+    <rect x="-55" y="-140" width="24" height="30" rx="5" fill="#1E293B"/>
+    <rect x="31" y="-140" width="24" height="30" rx="5" fill="#1E293B"/>
+    <rect x="-31" y="-130" width="62" height="8" rx="2" fill="#94A3B8"/>
+  </g>
+
+  <!-- Modern Ceiling LED Geometric Track Lights -->
+  <line x1="260" y1="80" x2="940" y2="80" stroke="#FFFFFF" stroke-width="3" opacity="0.7"/>
+  <circle cx="360" cy="80" r="12" fill="#E5C78A" opacity="0.6"/>
+  <circle cx="600" cy="80" r="12" fill="#E5C78A" opacity="0.6"/>
+  <circle cx="840" cy="80" r="12" fill="#E5C78A" opacity="0.6"/>
+
+  <!-- Category Title & Badge Bar -->
+  <rect x="36" y="36" width="310" height="46" rx="23" fill="#0E231C" fill-opacity="0.9" stroke="#B99A62" stroke-width="1.5"/>
+  <text x="191" y="65" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="13" font-weight="700" fill="#E5C78A" letter-spacing="1.5" text-anchor="middle">
+    🏋️ GYM &amp; FITNESS SUITE
+  </text>
+</svg>

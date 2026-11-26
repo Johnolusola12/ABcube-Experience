@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ABcube — Premier Lifestyle, Wellness & Recreational Club</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23173C32'/><rect x='25' y='25' width='50' height='50' fill='%23B99A62'/></svg>">
+</head>
+<body>
+
+  <!-- Top Persona / Role Switcher Bar -->
+  <div class="persona-bar">
+    <div class="container" style="display: flex; justify-content: space-between; align-items: center;">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span style="color: var(--color-gold-400); font-weight: 700;">ABcube Club Platform</span>
+        <span style="opacity: 0.6;">• Interactive Lifestyle & Hospitality Ecosystem</span>
+      </div>
+      <div class="persona-selector">
+        <label for="persona-select" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.8;">Active Profile:</label>
+        <select id="persona-select">
+          <option value="amina">Dr. Amina Bello (VIP Member • ₦180,000 Wallet)</option>
+          <option value="emeka">Emeka Okafor (Non-Member Guest • ₦35,000 Wallet)</option>
+          <option value="segun">Segun Adeleke (Concierge & Operations Lead)</option>
+          <option value="chidi">Chidi Nnamdi (Head of Finance & Wallet Admin)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Sticky Luxury Header -->
+  <header class="global-header">
+    <div class="container header-inner">
+      <a href="#" class="brand-mark" onclick="navigate('home')">
+        <div class="brand-cube"></div>
+        <div>
+          <span class="brand-title">ABCUBE</span>
+          <span class="brand-tag">Lifestyle & Recreation</span>
+        </div>
+      </a>
+
+      <nav class="main-nav" id="main-nav">
+        <span class="nav-link" data-route="home" onclick="navigate('home')">Home</span>
+        <span class="nav-link" data-route="experiences" onclick="navigate('experiences')">Experiences</span>
+        <span class="nav-link" data-route="portal-dashboard" onclick="navigate('portal-dashboard')">Dashboard</span>
+        <span class="nav-link" data-route="membership" onclick="navigate('membership')">Membership</span>
+      </nav>
+
+      <div class="header-actions" id="header-actions">
+        <!-- Account action leading into central Dashboard -->
+        <button class="btn btn-gold btn-sm" id="header-account-btn" onclick="navigate('portal-dashboard')">
+          <span id="user-name-display">Dr. Amina Bello</span>
+          <span style="font-size: 9px; background: rgba(0,0,0,0.25); padding: 1px 6px; border-radius: var(--radius-full); margin-left: 4px;" id="user-role-badge">VIP</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Dynamic Application Root Container -->
+  <div id="app-root">
+    <!-- View content is injected dynamically by app.js -->
+  </div>
+
+  <!-- Luxury Global Footer -->
+  <footer style="background: var(--color-forest-900); color: var(--color-ivory-100); padding: 80px 0 36px; border-top: 1px solid rgba(185, 154, 98, 0.25); margin-top: auto;">
+    <div class="container">
+      <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 60px;">
+        <div>
+          <div class="brand-mark" style="margin-bottom: 16px;">
+            <div class="brand-cube"></div>
+            <span class="brand-title">ABCUBE</span>
+          </div>
+          <p style="color: var(--color-ivory-200); font-size: 14px; max-width: 340px; line-height: 1.7;">
+            One Destination. Multiple Experiences. A Better Way to Enjoy Life. A unified lifestyle, athletic, wellness, and culinary club in urban Nigeria.
+          </p>
+          <div style="margin-top: 20px; font-size: 13px; color: var(--color-gold-400);">
+            📍 Victoria Island / Ikoyi Flagship Corridor, Lagos, Nigeria
+          </div>
+        </div>
+
+        <div>
+          <h4 style="font-family: var(--font-serif); font-size: 18px; color: #FFFFFF; margin-bottom: 16px;">Six Facilities</h4>
+          <div style="display: flex; flex-direction: column; gap: 10px; font-size: 13px;">
+            <a href="#" onclick="navigate('facility', { facilitySlug: 'spa' })" style="color: inherit; text-decoration: none;">Spa & Wellness</a>
+            <a href="#" onclick="navigate('facility', { facilitySlug: 'gym' })" style="color: inherit; text-decoration: none;">Gym & Fitness Suite</a>
+            <a href="#" onclick="navigate('facility', { facilitySlug: 'dining' })" style="color: inherit; text-decoration: none;">Restaurant & Dining</a>
+            <a href="#" onclick="navigate('facility', { facilitySlug: 'tennis' })" style="color: inherit; text-decoration: none;">Tennis Red Clay Courts</a>
+            <a href="#" onclick="navigate('facility', { facilitySlug: 'football' })" style="color: inherit; text-decoration: none;">Football Astro-Turf</a>
+            <a href="#" onclick="navigate('facility', { facilitySlug: 'lounge' })" style="color: inherit; text-decoration: none;">Bar & Speakeasy Lounge</a>
+          </div>
+        </div>
+
+        <div>
+          <h4 style="font-family: var(--font-serif); font-size: 18px; color: #FFFFFF; margin-bottom: 16px;">Member Services</h4>
+          <div style="display: flex; flex-direction: column; gap: 10px; font-size: 13px;">
+            <a href="#" onclick="navigate('experiences')" style="color: inherit; text-decoration: none;">Explore Experiences</a>
+            <a href="#" onclick="navigate('membership')" style="color: inherit; text-decoration: none;">Membership Packages</a>
+            <a href="#" onclick="navigate('portal-wallet')" style="color: inherit; text-decoration: none;">ABcube Digital Wallet</a>
+            <a href="#" onclick="navigate('portal-bookings')" style="color: inherit; text-decoration: none;">My Reservations</a>
+            <a href="#" onclick="openFundModal()" style="color: inherit; text-decoration: none;">Instant Wallet Deposit</a>
+            <a href="#" onclick="openWithdrawModal()" style="color: inherit; text-decoration: none;">NIP Bank Withdrawals</a>
+          </div>
+        </div>
+
+        <div>
+          <h4 style="font-family: var(--font-serif); font-size: 18px; color: #FFFFFF; margin-bottom: 16px;">Concierge & Hours</h4>
+          <div style="font-size: 13px; color: var(--color-stone-400); line-height: 1.8;">
+            <div>Athletics: 06:00 – 22:00</div>
+            <div>Spa & Wellness: 08:00 – 20:00</div>
+            <div>Dining & Lounge: 11:00 – 02:00</div>
+            <div style="margin-top: 12px; color: var(--color-gold-400); font-weight: 600;">+234 800 ABCUBE VIP</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 24px; display: flex; justify-content: space-between; font-size: 12px; color: var(--color-stone-500);">
+        <div>© 2026 ABcube Club Limited. All rights reserved. Registered under CAC & NDPR Compliant.</div>
+        <div>Fintech payment rails powered by licensed Nigerian CBN PSPs (Paystack / Flutterwave / NIP).</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================== -->
+  <!-- MODAL: 10-Minute Concurrency-Locked Checkout -->
+  <!-- ========================================== -->
+  <div class="modal-overlay" id="booking-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="heading-serif" style="font-size: 24px; color: var(--color-forest-900);">Complete Reservation</h3>
+        <button class="modal-close">&times;</button>
+      </div>
+      <div id="booking-modal-body">
+        <!-- Dynamically injected -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: Facility Subscription Checkout (Daily, Weekly, Monthly) -->
+  <!-- ========================================== -->
+  <div class="modal-overlay" id="subscription-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="heading-serif" style="font-size: 24px; color: var(--color-forest-900);">Facility Subscription Access</h3>
+        <button class="modal-close">&times;</button>
+      </div>
+      <div id="subscription-modal-body">
+        <!-- Dynamically injected -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: Add Money to ABcube Digital Wallet -->
+  <!-- ========================================== -->
+  <div class="modal-overlay" id="fund-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="heading-serif" style="font-size: 24px; color: var(--color-forest-900);">Add Money to Wallet</h3>
+        <button class="modal-close">&times;</button>
+      </div>
+      <div>
+        <p style="font-size: 13px; color: var(--color-stone-500); margin-bottom: 20px;">
+          Funds deposited into your ABcube Wallet never expire, can be spent across all 6 facilities, and can be withdrawn back to your bank account at any time.
+        </p>
+
+        <label style="font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--color-stone-500); display: block; margin-bottom: 8px;">
+          Quick Amount Selection
+        </label>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px;">
+          <button class="btn btn-outline-dark btn-sm" onclick="submitFund(25000)">₦25,000</button>
+          <button class="btn btn-outline-dark btn-sm" onclick="submitFund(50000)">₦50,000</button>
+          <button class="btn btn-outline-dark btn-sm" onclick="submitFund(100000)">₦100,000</button>
+          <button class="btn btn-outline-dark btn-sm" onclick="submitFund(250000)">₦250,000</button>
+          <button class="btn btn-outline-dark btn-sm" onclick="submitFund(500000)">₦500,000</button>
+          <button class="btn btn-gold btn-sm" onclick="submitFund(1000000)">₦1,000,000</button>
+        </div>
+
+        <div style="margin-bottom: 24px;">
+          <label style="font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--color-stone-500); display: block; margin-bottom: 8px;">
+            Or Custom Amount (₦)
+          </label>
+          <input type="number" id="custom-fund-input" placeholder="Min ₦5,000" style="width: 100%; padding: 12px; border-radius: var(--radius-md); border: 1.5px solid var(--color-stone-400); font-family: var(--font-mono); font-size: 16px;">
+        </div>
+
+        <div style="background: var(--color-ivory-100); padding: 12px; border-radius: var(--radius-md); font-size: 12px; color: var(--color-stone-500); margin-bottom: 20px;">
+          🔒 Secure 256-bit checkout powered by <strong>Paystack Gateway</strong>. Supports Debit Card, USSD, and direct NGN Bank Transfer.
+        </div>
+
+        <button class="btn btn-gold btn-lg" style="width: 100%;" onclick="submitFund(document.getElementById('custom-fund-input').value || 50000)">
+          Proceed to Paystack Payment ->
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: Withdraw Funds to Bank Account -->
+  <!-- ========================================== -->
+  <div class="modal-overlay" id="withdraw-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="heading-serif" style="font-size: 24px; color: var(--color-forest-900);">Withdraw to Bank Account</h3>
+        <button class="modal-close">&times;</button>
+      </div>
+      <div>
+        <div style="background: var(--color-ivory-100); padding: 16px; border-radius: var(--radius-md); margin-bottom: 20px;">
+          <div style="font-size: 12px; color: var(--color-stone-500);">Verified Destination Account:</div>
+          <strong style="font-size: 15px; color: var(--color-forest-900);">Guaranty Trust Bank (GTBank) — 012****109</strong>
+          <div style="font-size: 12px; color: var(--color-emerald); font-weight: 600;">✓ NIBSS Name Verified: AMINA BELLO</div>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <label style="font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--color-stone-500); display: block; margin-bottom: 8px;">
+            Withdrawal Amount (₦)
+          </label>
+          <input type="number" id="withdraw-amount-input" value="50000" style="width: 100%; padding: 12px; border-radius: var(--radius-md); border: 1.5px solid var(--color-stone-400); font-family: var(--font-mono); font-size: 16px;">
+          <span style="font-size: 11px; color: var(--color-stone-500); display: block; margin-top: 4px;">Transfer fee: ₦100 (NIP Rail) • Payout SLA: Instant (< 2 minutes)</span>
+        </div>
+
+        <button class="btn btn-gold btn-lg" style="width: 100%;" onclick="submitWithdraw(document.getElementById('withdraw-amount-input').value || 50000)">
+          Authorize Bank Payout
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: Digital QR Boarding Pass -->
+  <!-- ========================================== -->
+  <div class="modal-overlay" id="pass-modal">
+    <div class="modal-card" style="max-width: 480px; padding: 24px;">
+      <div class="modal-header" style="margin-bottom: 12px; padding-bottom: 12px;">
+        <h3 class="heading-serif" style="font-size: 20px;">Reservation Check-In Pass</h3>
+        <button class="modal-close">&times;</button>
+      </div>
+      <div id="pass-modal-content">
+        <!-- Injected via app.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: Authentication / Login -->
+  <!-- ========================================== -->
+  <div class="modal-overlay" id="login-modal">
+    <div class="modal-card" style="max-width: 460px;">
+      <div class="modal-header">
+        <h3 class="heading-serif" style="font-size: 24px;">Sign In to ABcube</h3>
+        <button class="modal-close">&times;</button>
+      </div>
+      <div>
+        <div style="margin-bottom: 16px;">
+          <label style="font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--color-stone-500); display: block; margin-bottom: 6px;">Email Address</label>
+          <input type="email" id="login-email" value="amina.bello@lagosmed.ng" style="width: 100%; padding: 12px; border-radius: var(--radius-md); border: 1.5px solid var(--color-stone-400); font-size: 14px;">
+        </div>
+        <div style="margin-bottom: 20px;">
+          <label style="font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--color-stone-500); display: block; margin-bottom: 6px;">Password</label>
+          <input type="password" value="••••••••••••" style="width: 100%; padding: 12px; border-radius: var(--radius-md); border: 1.5px solid var(--color-stone-400); font-size: 14px;">
+        </div>
+        <button class="btn btn-gold btn-lg" style="width: 100%; margin-bottom: 16px;" onclick="onLoginSubmit()">
+          Sign In to Dashboard
+        </button>
+        <p style="font-size: 12px; color: var(--color-stone-500); text-align: center;">
+          Don't have an account? <a href="#" onclick="openSignupModal()" style="color: var(--color-gold-600); font-weight: bold; text-decoration: none;">Create an Account</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: Authentication / Sign Up -->
+  <!-- ========================================== -->
+  <div class="modal-overlay" id="signup-modal">
+    <div class="modal-card" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3 class="heading-serif" style="font-size: 24px;">Create an Account</h3>
+        <button class="modal-close">&times;</button>
+      </div>
+      <div>
+        <div style="margin-bottom: 14px;">
+          <label style="font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--color-stone-500); display: block; margin-bottom: 4px;">Full Name</label>
+          <input type="text" id="signup-name" placeholder="e.g. Tunde Adeleke" style="width: 100%; padding: 10px 12px; border-radius: var(--radius-md); border: 1.5px solid var(--color-stone-400); font-size: 14px;">
+        </div>
+        <div style="margin-bottom: 14px;">
+          <label style="font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--color-stone-500); display: block; margin-bottom: 4px;">Email Address</label>
+          <input type="email" id="signup-email" placeholder="name@domain.com" style="width: 100%; padding: 10px 12px; border-radius: var(--radius-md); border: 1.5px solid var(--color-stone-400); font-size: 14px;">
+        </div>
+        <div style="margin-bottom: 14px;">
+          <label style="font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--color-stone-500); display: block; margin-bottom: 4px;">Phone Number (Nigeria)</label>
+          <input type="tel" id="signup-phone" placeholder="+234 803 123 4567" style="width: 100%; padding: 10px 12px; border-radius: var(--radius-md); border: 1.5px solid var(--color-stone-400); font-size: 14px;">
+        </div>
+        <div style="margin-bottom: 20px;">
+          <label style="font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--color-stone-500); display: block; margin-bottom: 4px;">Password</label>
+          <input type="password" placeholder="At least 8 characters" style="width: 100%; padding: 10px 12px; border-radius: var(--radius-md); border: 1.5px solid var(--color-stone-400); font-size: 14px;">
+        </div>
+        <button class="btn btn-gold btn-lg" style="width: 100%; margin-bottom: 16px;" onclick="onSignupSubmit()">
+          Register Account
+        </button>
+        <p style="font-size: 12px; color: var(--color-stone-500); text-align: center;">
+          Already have an account? <a href="#" onclick="openLoginModal()" style="color: var(--color-gold-600); font-weight: bold; text-decoration: none;">Sign In</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: Concierge QR Pass Scanner Simulation -->
+  <!-- ========================================== -->
+  <div class="modal-overlay" id="scanner-modal">
+    <div class="modal-card" style="max-width: 500px; text-align: center;">
+      <div class="modal-header">
+        <h3 class="heading-serif" style="font-size: 22px;">Concierge Reception Scanner</h3>
+        <button class="modal-close">&times;</button>
+      </div>
+      <div>
+        <div style="background: #000; border-radius: var(--radius-lg); height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; margin-bottom: 20px; position: relative;">
+          <div style="width: 140px; height: 140px; border: 2px solid var(--color-emerald); border-radius: var(--radius-md); position: relative; animation: pulse 1.5s infinite;">
+            <div style="position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: var(--color-emerald); box-shadow: 0 0 10px var(--color-emerald);"></div>
+          </div>
+          <span style="font-size: 11px; margin-top: 10px; color: var(--color-emerald);">Camera Active • Point at Guest QR Pass</span>
+        </div>
+
+        <p style="font-size: 13px; color: var(--color-stone-500); margin-bottom: 20px;">
+          Simulate instantaneous (< 2 seconds) front-desk guest verification and dispatch.
+        </p>
+
+        <button class="btn btn-gold btn-lg" style="width: 100%;" onclick="simulateScanPass('ABC:TNN:8941:VALID')">
+          ⚡ Scan Dr. Amina Bello's Tennis Pass (#8941)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Mobile Bottom App Bar (Exact 4 Core Navigation Routes) -->
+  <nav class="mobile-bottom-bar" id="mobile-bottom-bar">
+    <div class="mobile-nav-item active" data-mroute="home" onclick="navigate('home')">
+      <span class="icon">🏛️</span>
+      <span>Home</span>
+    </div>
+    <div class="mobile-nav-item" data-mroute="experiences" onclick="navigate('experiences')">
+      <span class="icon">✨</span>
+      <span>Experiences</span>
+    </div>
+    <div class="mobile-nav-item" data-mroute="portal-dashboard" onclick="navigate('portal-dashboard')">
+      <span class="icon">📊</span>
+      <span>Dashboard</span>
+    </div>
+    <div class="mobile-nav-item" data-mroute="membership" onclick="navigate('membership')">
+      <span class="icon">🏆</span>
+      <span>Membership</span>
+    </div>
+  </nav>
+
+  <!-- Script Modules -->
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
