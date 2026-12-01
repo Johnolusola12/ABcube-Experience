@@ -11,14 +11,14 @@
 
   <!-- Top Persona / Role Switcher Bar -->
   <div class="persona-bar">
-    <div class="container" style="display: flex; justify-content: space-between; align-items: center;">
-      <div style="display: flex; align-items: center; gap: 8px;">
+    <div class="container persona-bar-inner">
+      <div class="persona-brand">
         <span style="color: var(--color-gold-400); font-weight: 700;">ABcube Club Platform</span>
-        <span style="opacity: 0.6;">• Interactive Lifestyle & Hospitality Ecosystem</span>
+        <span class="persona-sub" style="opacity: 0.6;">• Interactive Lifestyle &amp; Hospitality Ecosystem</span>
       </div>
       <div class="persona-selector">
-        <label for="persona-select" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.8;">Active Profile:</label>
-        <select id="persona-select">
+        <label for="persona-select" class="persona-label">Active Profile:</label>
+        <select id="persona-select" aria-label="Active Profile">
           <option value="amina">Dr. Amina Bello (VIP Member • ₦180,000 Wallet)</option>
           <option value="emeka">Emeka Okafor (Non-Member Guest • ₦35,000 Wallet)</option>
           <option value="segun">Segun Adeleke (Concierge & Operations Lead)</option>
@@ -31,15 +31,15 @@
   <!-- Global Sticky Luxury Header -->
   <header class="global-header">
     <div class="container header-inner">
-      <a href="#" class="brand-mark" onclick="navigate('home')">
+      <a href="#" class="brand-mark" onclick="navigate('home'); return false;">
         <div class="brand-cube"></div>
-        <div>
+        <div class="brand-text">
           <span class="brand-title">ABCUBE</span>
-          <span class="brand-tag">Lifestyle & Recreation</span>
+          <span class="brand-tag">Lifestyle &amp; Recreation</span>
         </div>
       </a>
 
-      <nav class="main-nav" id="main-nav">
+      <nav class="main-nav" id="main-nav" aria-label="Main Navigation">
         <span class="nav-link" data-route="home" onclick="navigate('home')">Home</span>
         <span class="nav-link" data-route="experiences" onclick="navigate('experiences')">Experiences</span>
         <span class="nav-link" data-route="portal-dashboard" onclick="navigate('portal-dashboard')">Dashboard</span>
@@ -48,9 +48,9 @@
 
       <div class="header-actions" id="header-actions">
         <!-- Account action leading into central Dashboard -->
-        <button class="btn btn-gold btn-sm" id="header-account-btn" onclick="navigate('portal-dashboard')">
-          <span id="user-name-display">Dr. Amina Bello</span>
-          <span style="font-size: 9px; background: rgba(0,0,0,0.25); padding: 1px 6px; border-radius: var(--radius-full); margin-left: 4px;" id="user-role-badge">VIP</span>
+        <button class="btn btn-gold btn-sm header-account-btn" id="header-account-btn" onclick="navigate('portal-dashboard')">
+          <span id="user-name-display" class="header-user-name">Dr. Amina Bello</span>
+          <span class="header-role-badge" id="user-role-badge">VIP</span>
         </button>
       </div>
     </div>
@@ -62,15 +62,15 @@
   </div>
 
   <!-- Luxury Global Footer -->
-  <footer style="background: var(--color-forest-900); color: var(--color-ivory-100); padding: 80px 0 36px; border-top: 1px solid rgba(185, 154, 98, 0.25); margin-top: auto;">
+  <footer class="global-footer">
     <div class="container">
-      <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 60px;">
-        <div>
+      <div class="footer-grid">
+        <div class="footer-brand-col">
           <div class="brand-mark" style="margin-bottom: 16px;">
             <div class="brand-cube"></div>
             <span class="brand-title">ABCUBE</span>
           </div>
-          <p style="color: var(--color-ivory-200); font-size: 14px; max-width: 340px; line-height: 1.7;">
+          <p class="footer-desc">
             One Destination. Multiple Experiences. A Better Way to Enjoy Life. A unified lifestyle, athletic, wellness, and culinary club in urban Nigeria.
           </p>
           <div style="margin-top: 20px; font-size: 13px; color: var(--color-gold-400);">
@@ -79,42 +79,42 @@
         </div>
 
         <div>
-          <h4 style="font-family: var(--font-serif); font-size: 18px; color: #FFFFFF; margin-bottom: 16px;">Six Facilities</h4>
-          <div style="display: flex; flex-direction: column; gap: 10px; font-size: 13px;">
-            <a href="#" onclick="navigate('facility', { facilitySlug: 'spa' })" style="color: inherit; text-decoration: none;">Spa & Wellness</a>
-            <a href="#" onclick="navigate('facility', { facilitySlug: 'gym' })" style="color: inherit; text-decoration: none;">Gym & Fitness Suite</a>
-            <a href="#" onclick="navigate('facility', { facilitySlug: 'dining' })" style="color: inherit; text-decoration: none;">Restaurant & Dining</a>
-            <a href="#" onclick="navigate('facility', { facilitySlug: 'tennis' })" style="color: inherit; text-decoration: none;">Tennis Red Clay Courts</a>
-            <a href="#" onclick="navigate('facility', { facilitySlug: 'football' })" style="color: inherit; text-decoration: none;">Football Astro-Turf</a>
-            <a href="#" onclick="navigate('facility', { facilitySlug: 'lounge' })" style="color: inherit; text-decoration: none;">Bar & Speakeasy Lounge</a>
+          <h4 class="footer-heading">Six Facilities</h4>
+          <div class="footer-links">
+            <a href="#" onclick="navigate('facility', { facilitySlug: 'spa' }); return false;">Spa &amp; Wellness</a>
+            <a href="#" onclick="navigate('facility', { facilitySlug: 'gym' }); return false;">Gym &amp; Fitness Suite</a>
+            <a href="#" onclick="navigate('facility', { facilitySlug: 'dining' }); return false;">Restaurant &amp; Dining</a>
+            <a href="#" onclick="navigate('facility', { facilitySlug: 'tennis' }); return false;">Tennis Red Clay Courts</a>
+            <a href="#" onclick="navigate('facility', { facilitySlug: 'football' }); return false;">Football Astro-Turf</a>
+            <a href="#" onclick="navigate('facility', { facilitySlug: 'lounge' }); return false;">Bar &amp; Speakeasy Lounge</a>
           </div>
         </div>
 
         <div>
-          <h4 style="font-family: var(--font-serif); font-size: 18px; color: #FFFFFF; margin-bottom: 16px;">Member Services</h4>
-          <div style="display: flex; flex-direction: column; gap: 10px; font-size: 13px;">
-            <a href="#" onclick="navigate('experiences')" style="color: inherit; text-decoration: none;">Explore Experiences</a>
-            <a href="#" onclick="navigate('membership')" style="color: inherit; text-decoration: none;">Membership Packages</a>
-            <a href="#" onclick="navigate('portal-wallet')" style="color: inherit; text-decoration: none;">ABcube Digital Wallet</a>
-            <a href="#" onclick="navigate('portal-bookings')" style="color: inherit; text-decoration: none;">My Reservations</a>
-            <a href="#" onclick="openFundModal()" style="color: inherit; text-decoration: none;">Instant Wallet Deposit</a>
-            <a href="#" onclick="openWithdrawModal()" style="color: inherit; text-decoration: none;">NIP Bank Withdrawals</a>
+          <h4 class="footer-heading">Member Services</h4>
+          <div class="footer-links">
+            <a href="#" onclick="navigate('experiences'); return false;">Explore Experiences</a>
+            <a href="#" onclick="navigate('membership'); return false;">Membership Packages</a>
+            <a href="#" onclick="navigate('portal-wallet'); return false;">ABcube Digital Wallet</a>
+            <a href="#" onclick="navigate('portal-bookings'); return false;">My Reservations</a>
+            <a href="#" onclick="openFundModal(); return false;">Instant Wallet Deposit</a>
+            <a href="#" onclick="openWithdrawModal(); return false;">NIP Bank Withdrawals</a>
           </div>
         </div>
 
         <div>
-          <h4 style="font-family: var(--font-serif); font-size: 18px; color: #FFFFFF; margin-bottom: 16px;">Concierge & Hours</h4>
+          <h4 class="footer-heading">Concierge &amp; Hours</h4>
           <div style="font-size: 13px; color: var(--color-stone-400); line-height: 1.8;">
             <div>Athletics: 06:00 – 22:00</div>
-            <div>Spa & Wellness: 08:00 – 20:00</div>
-            <div>Dining & Lounge: 11:00 – 02:00</div>
+            <div>Spa &amp; Wellness: 08:00 – 20:00</div>
+            <div>Dining &amp; Lounge: 11:00 – 02:00</div>
             <div style="margin-top: 12px; color: var(--color-gold-400); font-weight: 600;">+234 800 ABCUBE VIP</div>
           </div>
         </div>
       </div>
 
-      <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 24px; display: flex; justify-content: space-between; font-size: 12px; color: var(--color-stone-500);">
-        <div>© 2026 ABcube Club Limited. All rights reserved. Registered under CAC & NDPR Compliant.</div>
+      <div class="footer-bottom">
+        <div>© 2026 ABcube Club Limited. All rights reserved. Registered under CAC &amp; NDPR Compliant.</div>
         <div>Fintech payment rails powered by licensed Nigerian CBN PSPs (Paystack / Flutterwave / NIP).</div>
       </div>
     </div>
@@ -167,7 +167,7 @@
         <label style="font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--color-stone-500); display: block; margin-bottom: 8px;">
           Quick Amount Selection
         </label>
-        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px;">
+        <div class="quick-amount-grid">
           <button class="btn btn-outline-dark btn-sm" onclick="submitFund(25000)">₦25,000</button>
           <button class="btn btn-outline-dark btn-sm" onclick="submitFund(50000)">₦50,000</button>
           <button class="btn btn-outline-dark btn-sm" onclick="submitFund(100000)">₦100,000</button>

@@ -3,10 +3,18 @@
 document.addEventListener('DOMContentLoaded', () => {
   const store = window.abcubeStore;
   
+  // Safe Storage Helper
+  const safeStorage = {
+    get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
+    remove: (k) => { try { localStorage.removeItem(k); } catch {} }
+  };
+
   // Authentication State: Welcome page is first screen unless already signed in
-  let isAuthenticated = localStorage.getItem('abcube_auth') === 'true';
+  let isAuthenticated = safeStorage.get('abcube_auth') === 'true';
   let currentView = isAuthenticated ? 'home' : 'welcome';
   let currentDashboardTab = 'overview'; // 'overview', 'wallet', 'transactions', 'reservations', 'profile', 'support'
+  let mobileDashMenuOpen = true;
   let selectedFacilitySlug = 'tennis';
   let activeBookingContext = null;
   let activeSubContext = null;
@@ -82,6 +90,14 @@ document.addEventListener('DOMContentLoaded', () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  window.toggleMobileDashMenu = function() {
+    mobileDashMenuOpen = !mobileDashMenuOpen;
+    const tabsEl = document.getElementById('portal-mobile-tabs');
+    const toggleLabel = document.getElementById('portal-menu-toggle-label');
+    if (tabsEl) tabsEl.classList.toggle('collapsed', !mobileDashMenuOpen);
+    if (toggleLabel) toggleLabel.textContent = mobileDashMenuOpen ? '✕ Hide Menu' : '☰ Menu';
+  };
+
   function render() {
     updateHeader();
 
@@ -136,14 +152,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (headerActions) {
       if (isAuthenticated) {
         headerActions.innerHTML = `
-          <button class="btn btn-gold btn-sm" id="header-account-btn" onclick="navigate('portal-dashboard')">
-            <span id="user-name-display">${user.name}</span>
-            <span style="font-size: 9px; background: rgba(0,0,0,0.25); padding: 1px 6px; border-radius: var(--radius-full); margin-left: 4px;" id="user-role-badge">${user.role === 'VIP_MEMBER' ? 'VIP' : 'MEMBER'}</span>
+          <button class="btn btn-gold btn-sm header-account-btn" id="header-account-btn" onclick="navigate('portal-dashboard')">
+            <span id="user-name-display" class="header-user-name">${user.name}</span>
+            <span class="header-role-badge" id="user-role-badge">${user.role === 'VIP_MEMBER' ? 'VIP' : 'MEMBER'}</span>
           </button>
         `;
       } else {
         headerActions.innerHTML = `
-          <div style="display: flex; gap: 8px;">
+          <div style="display: flex; gap: 6px; flex-wrap: nowrap;">
             <button class="btn btn-outline btn-sm" onclick="openLoginModal()">Log In</button>
             <button class="btn btn-gold btn-sm" onclick="openSignupModal()">Sign Up</button>
           </div>
@@ -247,13 +263,13 @@ document.addEventListener('DOMContentLoaded', () => {
       </section>
 
       <!-- The Six Experiences Showcase with Authentic Facility Photography -->
-      <section style="padding: 96px 0;">
+      <section class="page-section-pad">
         <div class="container">
-          <div style="text-align: center; max-width: 680px; margin: 0 auto 48px;">
+          <div style="text-align: center; max-width: 680px; margin: 0 auto 36px;">
             <span style="color: var(--color-gold-500); font-weight: 600; font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase;">
               Six Connected Facilities
             </span>
-            <h2 class="heading-serif" style="font-size: 42px; margin-top: 8px;">Explore Our Curated Worlds</h2>
+            <h2 class="heading-serif section-heading-lg" style="margin-top: 8px;">Explore Our Curated Worlds</h2>
             <p style="color: var(--color-stone-500); font-size: 16px; margin-top: 12px;">
               Both club members and non-member guests can explore, reserve slots, and purchase daily, weekly, or monthly facility passes.
             </p>
@@ -277,7 +293,7 @@ document.addEventListener('DOMContentLoaded', () => {
                       <span class="price-note">Non-Member Rate from</span>
                       <span class="price-val">₦${fac.pricing.nonMemberStandard.toLocaleString()}</span>
                     </div>
-                    <div style="display: flex; gap: 8px;">
+                    <div class="card-footer-actions">
                       <button class="btn btn-outline-dark btn-sm" onclick="navigate('facility', { facilitySlug: '${fac.slug}' })">
                         Explore
                       </button>
@@ -300,13 +316,13 @@ document.addEventListener('DOMContentLoaded', () => {
             <span style="color: var(--color-gold-400); font-weight: 600; font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase;">
               Proprietary Financial Ecosystem
             </span>
-            <h2 class="heading-serif" style="font-size: 42px; color: #FFFFFF; margin: 12px 0 20px;">
+            <h2 class="heading-serif section-heading-lg" style="color: #FFFFFF; margin: 12px 0 20px;">
               The ABcube Digital Wallet
             </h2>
             <p style="color: var(--color-ivory-200); font-size: 16px; margin-bottom: 28px; line-height: 1.7;">
               Enjoy complete financial freedom inside the club. Fund your wallet instantly with cards or bank transfer, pay across all facilities with zero friction, and withdraw unspent funds back to any verified Nigerian bank account in under 60 seconds.
             </p>
-            <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
               <button class="btn btn-gold" onclick="openFundModal()">
                 + Add Money to Wallet
               </button>
@@ -317,18 +333,18 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
 
           <!-- Digital Card Preview Graphic -->
-          <div class="digital-card-preview">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px;">
-              <span style="font-family: var(--font-serif); font-size: 24px; font-weight: 700; color: #FFFFFF; letter-spacing: 0.05em;">ABCUBE</span>
+          <div class="digital-card-preview" style="padding: clamp(20px, 4vw, 32px);">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 24px;">
+              <span style="font-family: var(--font-serif); font-size: clamp(20px, 4vw, 24px); font-weight: 700; color: #FFFFFF; letter-spacing: 0.05em;">ABCUBE</span>
               <span style="background: rgba(185, 154, 98, 0.2); border: 1px solid var(--color-gold-500); color: var(--color-gold-300); padding: 4px 10px; border-radius: var(--radius-full); font-size: 11px;">
                 STORED VALUE
               </span>
             </div>
             <div style="font-size: 12px; color: var(--color-stone-400); text-transform: uppercase; letter-spacing: 0.1em;">Available Balance</div>
-            <div style="font-family: var(--font-mono); font-size: 34px; font-weight: 700; color: var(--color-gold-300); margin: 6px 0 24px;">
+            <div style="font-family: var(--font-mono); font-size: clamp(24px, 5vw, 34px); font-weight: 700; color: var(--color-gold-300); margin: 6px 0 20px; word-break: break-word;">
               ₦${store.currentUser.walletBalance.toLocaleString()}.00
             </div>
-            <div style="display: flex; justify-content: space-between; font-size: 13px; color: var(--color-ivory-200);">
+            <div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--color-ivory-200);">
               <div>
                 <span style="display: block; font-size: 10px; text-transform: uppercase; color: var(--color-stone-400);">Card Holder</span>
                 <span>${store.currentUser.name}</span>
@@ -343,25 +359,25 @@ document.addEventListener('DOMContentLoaded', () => {
       </section>
 
       <!-- Membership Tier Preview -->
-      <section style="padding: 64px 0 96px;">
+      <section class="page-section-pad">
         <div class="container">
           <div style="text-align: center; max-width: 680px; margin: 0 auto 40px;">
             <span style="color: var(--color-gold-500); font-weight: 600; font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase;">
               Privilege & Prestige
             </span>
-            <h2 class="heading-serif" style="font-size: 42px; margin-top: 8px;">Membership Packages</h2>
+            <h2 class="heading-serif section-heading-lg" style="margin-top: 8px;">Membership Packages</h2>
             <p style="color: var(--color-stone-500); font-size: 16px;">
               Choose the package that aligns with your lifestyle. Enjoy complimentary sessions, priority bookings, and cashback into your wallet.
             </p>
           </div>
 
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 32px;">
+          <div class="tier-preview-grid">
             ${tiers.slice(0, 3).map(tier => `
-              <div style="background: #FFFFFF; border-radius: var(--radius-xl); padding: 36px; border: ${tier.popular ? '2px solid var(--color-gold-500)' : '1px solid var(--color-stone-300)'}; position: relative; display: flex; flex-direction: column;">
+              <div style="background: #FFFFFF; border-radius: var(--radius-xl); padding: clamp(22px, 4vw, 36px); border: ${tier.popular ? '2px solid var(--color-gold-500)' : '1px solid var(--color-stone-300)'}; position: relative; display: flex; flex-direction: column;">
                 ${tier.popular ? '<span style="position: absolute; top: -14px; right: 24px; background: var(--color-gold-500); color: var(--color-forest-900); font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: var(--radius-full); text-transform: uppercase;">Most Popular</span>' : ''}
                 <h3 style="font-family: var(--font-serif); font-size: 26px; color: var(--color-forest-900);">${tier.name}</h3>
                 <p style="font-size: 13px; color: var(--color-stone-500); margin: 8px 0 20px;">${tier.description}</p>
-                <div style="font-family: var(--font-mono); font-size: 32px; font-weight: 700; color: var(--color-forest-800); margin-bottom: 24px;">
+                <div style="font-family: var(--font-mono); font-size: clamp(24px, 4vw, 32px); font-weight: 700; color: var(--color-forest-800); margin-bottom: 24px;">
                   ₦${(tier.priceAnnual).toLocaleString()} <span style="font-size: 14px; font-weight: 400; color: var(--color-stone-500);">/ year</span>
                 </div>
                 <div style="flex: 1; margin-bottom: 28px;">
@@ -390,21 +406,22 @@ document.addEventListener('DOMContentLoaded', () => {
     const facilities = window.ABCUBE_DATA.facilities;
 
     appContainer.innerHTML = `
-      <div style="background: var(--color-forest-900); color: #FFFFFF; padding: 64px 0 48px; text-align: center;">
+      <div style="background: var(--color-forest-900); color: #FFFFFF; padding: clamp(40px, 6vw, 64px) 0 clamp(32px, 5vw, 48px); text-align: center;">
         <div class="container">
           <span style="color: var(--color-gold-400); font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 600;">
             Central Discovery Hub
           </span>
-          <h1 class="heading-serif" style="font-size: 52px; color: #FFFFFF; margin: 12px 0 16px;">
+          <h1 class="heading-serif section-heading-lg" style="color: #FFFFFF; margin: 12px 0 16px;">
             Explore All ABcube Experiences
           </h1>
-          <p style="color: var(--color-ivory-200); max-width: 720px; margin: 0 auto; font-size: 17px; line-height: 1.6;">
+          <p style="color: var(--color-ivory-200); max-width: 720px; margin: 0 auto; font-size: clamp(14px, 2vw, 17px); line-height: 1.6;">
             Discover six distinct worlds under one luxury roof. Reserve daily court sessions, spa rituals, chef tastings, or purchase flexible daily, weekly, and monthly facility passes.
           </p>
         </div>
       </div>
 
-      <div class="container" style="padding: 64px 24px 96px;">
+      <div class="page-section-pad">
+        <div class="container">
         <div class="experience-grid" style="margin-top: 0;">
           ${facilities.map(fac => `
             <div class="facility-card">
@@ -418,7 +435,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 
                 <div style="background: var(--color-ivory-100); border-radius: var(--radius-md); padding: 12px; margin-bottom: 16px; font-size: 12px;">
                   <div style="color: var(--color-forest-900); font-weight: 600; margin-bottom: 4px;">Access & Subscription Options:</div>
-                  <div style="display: flex; gap: 8px; color: var(--color-stone-500);">
+                  <div style="display: flex; gap: 6px 10px; flex-wrap: wrap; color: var(--color-stone-500);">
                     <span>• Daily: ₦${fac.subscriptions.daily.price.toLocaleString()}</span>
                     <span>• Weekly: ₦${fac.subscriptions.weekly.price.toLocaleString()}</span>
                     <span>• Monthly: ₦${fac.subscriptions.monthly.price.toLocaleString()}</span>
@@ -430,7 +447,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <span class="price-note">Single Session from</span>
                     <span class="price-val">₦${fac.pricing.nonMemberStandard.toLocaleString()}</span>
                   </div>
-                  <div style="display: flex; gap: 8px;">
+                  <div class="card-footer-actions">
                     <button class="btn btn-outline-dark btn-sm" onclick="navigate('facility', { facilitySlug: '${fac.slug}' })">
                       Facility Details
                     </button>
@@ -442,6 +459,7 @@ document.addEventListener('DOMContentLoaded', () => {
               </div>
             </div>
           `).join('')}
+        </div>
         </div>
       </div>
     `;
@@ -455,18 +473,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const hold = store.activeSlotHold;
 
     appContainer.innerHTML = `
-      <div style="background: var(--color-forest-900); color: #FFFFFF; padding: 48px 0 36px; border-bottom: 1px solid rgba(185, 154, 98, 0.2);">
+      <div style="background: var(--color-forest-900); color: #FFFFFF; padding: clamp(32px, 5vw, 48px) 0 clamp(24px, 4vw, 36px); border-bottom: 1px solid rgba(185, 154, 98, 0.2);">
         <div class="container">
-          <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--color-gold-400); margin-bottom: 12px;">
-            <a href="#" onclick="navigate('home')" style="color: inherit; text-decoration: none;">Home</a> /
-            <a href="#" onclick="navigate('experiences')" style="color: inherit; text-decoration: none;">Experiences</a> /
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--color-gold-400); margin-bottom: 12px;">
+            <a href="#" onclick="navigate('home'); return false;" style="color: inherit; text-decoration: none;">Home</a> /
+            <a href="#" onclick="navigate('experiences'); return false;" style="color: inherit; text-decoration: none;">Experiences</a> /
             <span style="color: #FFFFFF;">${fac.name}</span>
           </div>
-          <h1 class="heading-serif" style="font-size: 48px; color: #FFFFFF;">${fac.name}</h1>
-          <p style="color: var(--color-ivory-200); max-width: 680px; font-size: 16px; margin-top: 8px;">
+          <h1 class="heading-serif section-heading-lg" style="color: #FFFFFF;">${fac.name}</h1>
+          <p style="color: var(--color-ivory-200); max-width: 680px; font-size: clamp(14px, 2vw, 16px); margin-top: 8px;">
             ${fac.shortDesc}
           </p>
-          <div style="display: flex; gap: 12px; margin-top: 16px;">
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px;">
             <span style="background: rgba(185, 154, 98, 0.2); border: 1px solid var(--color-gold-500); color: var(--color-gold-300); padding: 4px 12px; border-radius: var(--radius-full); font-size: 12px; font-weight: 600;">
               ⏱️ Duration: ${fac.duration || '60 Mins'}
             </span>
@@ -477,10 +495,11 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
       </div>
 
-      <div class="container" style="padding: 48px 24px 96px;">
+      <div class="page-section-pad">
+        <div class="container">
         <!-- Concurrency Alert Banner if slot held -->
         ${hold ? `
-          <div style="background: #FFFBEB; border: 1.5px solid var(--color-amber); border-radius: var(--radius-lg); padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px;">
+          <div style="background: #FFFBEB; border: 1.5px solid var(--color-amber); border-radius: var(--radius-lg); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 28px;">
             <div style="display: flex; align-items: center; gap: 12px;">
               <span style="font-size: 20px;">⏱️</span>
               <div>
@@ -494,10 +513,10 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
         ` : ''}
 
-        <div style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 48px; align-items: start;">
+        <div class="facility-detail-grid">
           <!-- Left Column: Hero, Photo Gallery, Specs & Subscriptions -->
           <div>
-            <div style="border-radius: var(--radius-xl); overflow: hidden; height: 380px; margin-bottom: 24px; border: 1px solid var(--color-stone-300);">
+            <div class="facility-hero-media">
               <img src="${fac.heroImage}" alt="${fac.name}" style="width: 100%; height: 100%; object-fit: cover;">
             </div>
 
@@ -520,7 +539,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <span style="color: var(--color-gold-400); font-weight: 700; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;">
                 Flexible Access Packages
               </span>
-              <h3 class="heading-serif" style="font-size: 32px; color: #FFFFFF; margin: 8px 0 12px;">
+              <h3 class="heading-serif section-heading-md" style="color: #FFFFFF; margin: 8px 0 12px;">
                 ${fac.name} Subscriptions
               </h3>
               <p style="color: var(--color-ivory-200); font-size: 14px; max-width: 600px; line-height: 1.6;">
@@ -570,8 +589,8 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
 
             <!-- Specifications -->
-            <h3 class="heading-serif" style="font-size: 26px; margin-bottom: 16px;">Facility Specifications & Standards</h3>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 36px;">
+            <h3 class="heading-serif" style="font-size: 26px; margin-bottom: 16px;">Facility Specifications &amp; Standards</h3>
+            <div class="facility-specs-grid">
               ${fac.specifications.map(s => `
                 <div style="background: #FFFFFF; padding: 18px; border-radius: var(--radius-md); border: 1px solid var(--color-stone-300);">
                   <span style="font-size: 11px; text-transform: uppercase; color: var(--color-stone-500); font-weight: 600; display: block; margin-bottom: 4px;">${s.label}</span>
@@ -580,9 +599,9 @@ document.addEventListener('DOMContentLoaded', () => {
               `).join('')}
             </div>
 
-            <!-- Transparent Rate Card -->
+            <!-- Transparent Rate Card (Responsive Table + Mobile Cards) -->
             <h3 class="heading-serif" style="font-size: 26px; margin-bottom: 16px;">Transparent Rate Card</h3>
-            <div style="background: #FFFFFF; border-radius: var(--radius-xl); border: 1px solid var(--color-stone-300); overflow: hidden; margin-bottom: 32px;">
+            <div class="desktop-table-wrap" style="margin-bottom: 32px;">
               <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
                 <tr style="background: var(--color-ivory-100); border-bottom: 1px solid var(--color-stone-300);">
                   <th style="padding: 14px 18px;">Customer Eligibility</th>
@@ -610,11 +629,41 @@ document.addEventListener('DOMContentLoaded', () => {
                 </tr>
               </table>
             </div>
+            <div class="mobile-cards-list" style="margin-bottom: 24px;">
+              <div class="mobile-ledger-card">
+                <strong style="color: var(--color-forest-900); font-size: 14px;">Non-Member Guest</strong>
+                <div style="display: flex; justify-content: space-between; font-size: 13px;">
+                  <span style="color: var(--color-stone-500);">Standard Slot</span>
+                  <span style="font-family: var(--font-mono); font-weight: 600;">₦${fac.pricing.nonMemberStandard.toLocaleString()}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 13px;">
+                  <span style="color: var(--color-stone-500);">Peak / Floodlit Slot</span>
+                  <span style="font-family: var(--font-mono); font-weight: 600;">₦${fac.pricing.nonMemberPeak.toLocaleString()}</span>
+                </div>
+              </div>
+              <div class="mobile-ledger-card">
+                <strong style="color: var(--color-forest-900); font-size: 14px;">Essential Member (10% Off)</strong>
+                <div style="display: flex; justify-content: space-between; font-size: 13px;">
+                  <span style="color: var(--color-stone-500);">Standard Slot</span>
+                  <span style="font-family: var(--font-mono); font-weight: 600;">₦${(fac.pricing.nonMemberStandard * 0.9).toLocaleString()}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 13px;">
+                  <span style="color: var(--color-stone-500);">Peak / Floodlit Slot</span>
+                  <span style="font-family: var(--font-mono); font-weight: 600;">₦${(fac.pricing.nonMemberPeak * 0.9).toLocaleString()}</span>
+                </div>
+              </div>
+              <div class="mobile-ledger-card" style="background: rgba(185, 154, 98, 0.12); border-color: var(--color-gold-500);">
+                <strong style="color: var(--color-forest-900); font-size: 14px;">VIP Member Privilege</strong>
+                <div style="font-size: 13px; color: var(--color-forest-800); font-weight: 600;">
+                  4 Free Sessions / mo across Standard &amp; Peak slots (Then 30% off)
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- Right Column: Interactive Real-Time Calendar & Booking Sidebar -->
-          <div style="background: #FFFFFF; border-radius: var(--radius-2xl); border: 1.5px solid var(--color-gold-500); padding: 32px; box-shadow: 0 16px 40px rgba(23,60,50,0.08); position: sticky; top: 110px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <div class="facility-booking-sidebar">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;">
               <h3 class="heading-serif" style="font-size: 24px;">Reserve Your Slot</h3>
               <span style="font-size: 11px; background: rgba(185, 154, 98, 0.15); color: var(--color-gold-600); padding: 3px 10px; border-radius: var(--radius-full); font-weight: 600;">
                 LIVE CALENDAR
@@ -632,7 +681,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div id="booking-calendar-mount"></div>
 
             <!-- Selected Date Time Slots -->
-            <div style="display: flex; justify-content: space-between; align-items: center; margin: 20px 0 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin: 20px 0 8px;">
               <label style="font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--color-stone-500);">
                 2. Select Available Time Slot
               </label>
@@ -651,18 +700,18 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
 
             <!-- Member / Subscription Benefit Calculation Box -->
-            <div style="background: var(--color-ivory-100); border: 1px dashed var(--color-stone-400); border-radius: var(--radius-md); padding: 16px; margin: 20px 0;">
-              <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px;">
+            <div style="background: var(--color-ivory-100); border: 1px dashed var(--color-stone-400); border-radius: var(--radius-md); padding: 14px; margin: 20px 0;">
+              <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px; margin-bottom: 6px;">
                 <span>User:</span>
                 <strong>${store.currentUser.name}</strong>
               </div>
-              <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px;">
+              <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px; margin-bottom: 6px;">
                 <span>Tier:</span>
-                <span style="color: var(--color-forest-800); font-weight: 600;">${store.currentUser.roleTitle}</span>
+                <span style="color: var(--color-forest-800); font-weight: 600; text-align: right;">${store.currentUser.roleTitle}</span>
               </div>
-              <div style="display: flex; justify-content: space-between; font-size: 13px; color: var(--color-emerald); font-weight: 600;">
+              <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--color-emerald); font-weight: 600;">
                 <span>Benefit Applied:</span>
-                <span>${store.currentUser.role === 'VIP_MEMBER' ? 'Complimentary Allowance Eligible' : 'Standard Rate'}</span>
+                <span style="text-align: right;">${store.currentUser.role === 'VIP_MEMBER' ? 'Complimentary Allowance Eligible' : 'Standard Rate'}</span>
               </div>
             </div>
 
@@ -671,9 +720,10 @@ document.addEventListener('DOMContentLoaded', () => {
             </p>
 
             <button class="btn btn-gold btn-lg" style="width: 100%;" onclick="onSelectSlot('${fac.slug}', '18:00 - 19:00', '${selectedReservationDate}')">
-              Select 18:00 - 19:00 & Lock Slot
+              Select 18:00 - 19:00 &amp; Lock Slot
             </button>
           </div>
+        </div>
         </div>
       </div>
     `;
@@ -779,26 +829,27 @@ document.addEventListener('DOMContentLoaded', () => {
     const tiers = window.ABCUBE_DATA.membershipTiers;
 
     appContainer.innerHTML = `
-      <div style="background: var(--color-forest-900); color: #FFFFFF; padding: 64px 0 48px; text-align: center;">
+      <div style="background: var(--color-forest-900); color: #FFFFFF; padding: clamp(40px, 6vw, 64px) 0 clamp(32px, 5vw, 48px); text-align: center;">
         <div class="container">
           <span style="color: var(--color-gold-400); font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 600;">
             Unified Club Privileges
           </span>
-          <h1 class="heading-serif" style="font-size: 52px; color: #FFFFFF; margin: 12px 0 16px;">
+          <h1 class="heading-serif section-heading-lg" style="color: #FFFFFF; margin: 12px 0 16px;">
             Compare Membership Packages
           </h1>
-          <p style="color: var(--color-ivory-200); max-width: 720px; margin: 0 auto 32px; font-size: 17px;">
+          <p style="color: var(--color-ivory-200); max-width: 720px; margin: 0 auto 24px; font-size: clamp(14px, 2vw, 17px);">
             One membership covers all six facilities. Enjoy transparent benefits, complimentary credits, and instant cashback directly into your ABcube Digital Wallet.
           </p>
         </div>
       </div>
 
-      <div class="container" style="padding: 48px 24px 96px;">
-        <div class="matrix-container">
+      <div class="page-section-pad">
+        <div class="container">
+        <div class="matrix-container matrix-desktop-wrap">
           <table class="matrix-table">
             <thead>
               <tr>
-                <th style="width: 25%;">Privileges & Facilities</th>
+                <th style="width: 25%;">Privileges &amp; Facilities</th>
                 <th>Essential</th>
                 <th>Premium</th>
                 <th class="tier-header-vip">VIP (Most Popular)</th>
@@ -816,7 +867,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <td style="font-family: var(--font-mono);">₦5,000,000 / yr</td>
               </tr>
               <tr>
-                <td><strong>Gym & Fitness Floor</strong></td>
+                <td><strong>Gym &amp; Fitness Floor</strong></td>
                 <td>Unlimited</td>
                 <td>Unlimited + Boutique Classes</td>
                 <td class="tier-header-vip">All-Inclusive + Pilates</td>
@@ -824,7 +875,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <td>10 Exec Passports</td>
               </tr>
               <tr>
-                <td><strong>Spa & Wellness Credits</strong></td>
+                <td><strong>Spa &amp; Wellness Credits</strong></td>
                 <td>10% Discount</td>
                 <td>2 Free Sessions / mo</td>
                 <td class="tier-header-vip">4 Free Sessions / mo</td>
@@ -832,7 +883,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <td>15% Corporate Disc</td>
               </tr>
               <tr>
-                <td><strong>Tennis & Football Courts</strong></td>
+                <td><strong>Tennis &amp; Football Courts</strong></td>
                 <td>10% Discount</td>
                 <td>20% Discount</td>
                 <td class="tier-header-vip">4 Free Hours / mo</td>
@@ -873,6 +924,32 @@ document.addEventListener('DOMContentLoaded', () => {
               </tr>
             </tbody>
           </table>
+        </div>
+
+        <!-- Mobile Stacked Tier Cards (< 768px) -->
+        <div class="matrix-mobile-cards" style="flex-direction: column; gap: 20px;">
+          ${tiers.map(t => `
+            <div style="background: #FFFFFF; border-radius: var(--radius-xl); padding: 20px; border: ${t.popular ? '2px solid var(--color-gold-500)' : '1px solid var(--color-stone-300)'}; position: relative;">
+              ${t.popular ? '<span style="display: inline-block; background: var(--color-gold-500); color: var(--color-forest-900); font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: var(--radius-full); text-transform: uppercase; margin-bottom: 8px;">Most Popular</span>' : ''}
+              <h3 style="font-family: var(--font-serif); font-size: 24px; color: var(--color-forest-900);">${t.name}</h3>
+              <p style="font-size: 13px; color: var(--color-stone-500); margin: 4px 0 12px;">${t.description}</p>
+              <div style="font-family: var(--font-mono); font-size: 24px; font-weight: 700; color: var(--color-forest-800); margin-bottom: 16px;">
+                ₦${t.priceAnnual.toLocaleString()} <span style="font-size: 12px; font-weight: 400; color: var(--color-stone-500);">/ year</span>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; border-top: 1px solid var(--color-stone-300); padding-top: 12px;">
+                ${t.features.map(f => `
+                  <div style="display: flex; gap: 8px; font-size: 13px; align-items: flex-start;">
+                    <span style="color: var(--color-gold-500); font-weight: bold;">✓</span>
+                    <span>${f}</span>
+                  </div>
+                `).join('')}
+              </div>
+              <button class="btn ${t.popular ? 'btn-gold' : 'btn-primary'}" style="width: 100%;" onclick="showToast('${t.name} application initiated.')">
+                ${t.popular ? 'Join VIP Tier' : 'Apply for ' + t.name}
+              </button>
+            </div>
+          `).join('')}
+        </div>
         </div>
       </div>
     `;
@@ -951,37 +1028,49 @@ document.addEventListener('DOMContentLoaded', () => {
         </aside>
 
         <!-- Main Dashboard Viewport -->
-        <main>
-          <!-- Mobile / Tablet Sub-Tabs -->
-          <div class="portal-mobile-tabs">
-            <button class="portal-mobile-tab-btn ${currentDashboardTab === 'overview' ? 'active' : ''}" onclick="setDashboardTab('overview')">📊 Overview</button>
-            <button class="portal-mobile-tab-btn ${currentDashboardTab === 'wallet' ? 'active' : ''}" onclick="setDashboardTab('wallet')">💳 Wallet</button>
-            <button class="portal-mobile-tab-btn ${currentDashboardTab === 'transactions' ? 'active' : ''}" onclick="setDashboardTab('transactions')">📑 Transactions</button>
-            <button class="portal-mobile-tab-btn ${currentDashboardTab === 'reservations' ? 'active' : ''}" onclick="setDashboardTab('reservations')">📅 Reservations</button>
-            <button class="portal-mobile-tab-btn ${currentDashboardTab === 'profile' ? 'active' : ''}" onclick="setDashboardTab('profile')">⚙️ Profile</button>
-            <button class="portal-mobile-tab-btn ${currentDashboardTab === 'support' ? 'active' : ''}" onclick="setDashboardTab('support')">💬 Support</button>
-            <button class="portal-mobile-tab-btn" style="color: var(--color-crimson);" onclick="onLogout()">🚪 Logout</button>
+        <main style="min-width: 0;">
+          <!-- Mobile / Tablet Responsive Dashboard Menu (Full-Label Accessible Navigation) -->
+          <div class="portal-mobile-nav-box">
+            <div class="portal-mobile-nav-header">
+              <div class="portal-mobile-nav-title">Dashboard Menu • ${user.name.split(' ').slice(-1)[0]}</div>
+              <button type="button" class="portal-mobile-menu-toggle" onclick="toggleMobileDashMenu()">
+                <span id="portal-menu-toggle-label">${mobileDashMenuOpen ? '✕ Hide Menu' : '☰ Menu'}</span>
+              </button>
+            </div>
+            <div class="portal-mobile-tabs ${mobileDashMenuOpen ? '' : 'collapsed'}" id="portal-mobile-tabs">
+              <button class="portal-mobile-tab-btn ${currentDashboardTab === 'overview' ? 'active' : ''}" onclick="setDashboardTab('overview')">📊 Overview</button>
+              <button class="portal-mobile-tab-btn ${currentDashboardTab === 'wallet' ? 'active' : ''}" onclick="setDashboardTab('wallet')">💳 Wallet</button>
+              <button class="portal-mobile-tab-btn ${currentDashboardTab === 'transactions' ? 'active' : ''}" onclick="setDashboardTab('transactions')">📑 Transaction Record</button>
+              <button class="portal-mobile-tab-btn ${currentDashboardTab === 'reservations' ? 'active' : ''}" onclick="setDashboardTab('reservations')">📅 Reservations</button>
+              <button class="portal-mobile-tab-btn ${currentDashboardTab === 'profile' ? 'active' : ''}" onclick="setDashboardTab('profile')">⚙️ Profile Settings</button>
+              <button class="portal-mobile-tab-btn ${currentDashboardTab === 'support' ? 'active' : ''}" onclick="setDashboardTab('support')">💬 Help &amp; Support</button>
+              <button class="portal-mobile-tab-btn" style="color: var(--color-crimson);" onclick="onLogout()">🚪 Logout</button>
+              ${user.role.includes('ADMIN') ? `
+                <button class="portal-mobile-tab-btn" onclick="navigate('admin-grid')">🖥️ Dispatch Grid</button>
+                <button class="portal-mobile-tab-btn" onclick="navigate('admin-finance')">📈 Finance Audit</button>
+              ` : ''}
+            </div>
           </div>
 
           <!-- TAB 1: OVERVIEW DASHBOARD SUMMARY -->
           ${currentDashboardTab === 'overview' ? `
             <div class="metrics-row">
               <div class="kpi-card forest-card">
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
                   <span style="font-size: 11px; text-transform: uppercase; color: var(--color-gold-300); letter-spacing: 0.1em;">ABcube Digital Wallet</span>
                   <span style="font-size: 10px; background: rgba(255,255,255,0.15); padding: 2px 8px; border-radius: var(--radius-full);">AVAILABLE</span>
                 </div>
-                <div style="font-family: var(--font-mono); font-size: 32px; font-weight: 700; color: #FFFFFF; margin-bottom: 16px;">
+                <div style="font-family: var(--font-mono); font-size: clamp(24px, 5vw, 32px); font-weight: 700; color: #FFFFFF; margin-bottom: 16px; word-break: break-word;">
                   ₦${user.walletBalance.toLocaleString()}.00
                 </div>
-                <div style="display: flex; gap: 8px;">
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                   <button class="btn btn-gold btn-sm" onclick="openFundModal()">+ Add Money</button>
                   <button class="btn btn-outline btn-sm" onclick="openWithdrawModal()">Withdraw</button>
                 </div>
               </div>
 
               <div class="kpi-card">
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
                   <span style="font-size: 12px; text-transform: uppercase; color: var(--color-stone-500); font-weight: 600;">Monthly Entitlements</span>
                   <span style="color: var(--color-gold-600); font-weight: bold; font-size: 12px;">VIP STATUS</span>
                 </div>
@@ -1008,8 +1097,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             <!-- Active Facility Subscriptions -->
             <div style="margin-bottom: 36px;">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-                <h3 class="heading-serif" style="font-size: 24px;">Active Facility Subscriptions</h3>
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px;">
+                <h3 class="heading-serif" style="font-size: clamp(20px, 3.5vw, 24px);">Active Facility Subscriptions</h3>
                 <button class="btn btn-outline-dark btn-sm" onclick="navigate('experiences')">+ New Subscription</button>
               </div>
 
@@ -1019,10 +1108,10 @@ document.addEventListener('DOMContentLoaded', () => {
                   <button class="btn btn-primary btn-sm" style="margin-top: 10px;" onclick="navigate('facility', { facilitySlug: 'tennis' })">Explore Facility Passes</button>
                 </div>
               ` : `
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px;">
+                <div class="portal-cards-grid">
                   ${subs.map(s => `
-                    <div style="background: #FFFFFF; border-radius: var(--radius-lg); border: 1.5px solid var(--color-gold-500); padding: 20px;">
-                      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+                    <div style="background: #FFFFFF; border-radius: var(--radius-lg); border: 1.5px solid var(--color-gold-500); padding: 18px;">
+                      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
                         <span style="font-size: 10px; font-weight: 700; background: rgba(185, 154, 98, 0.2); color: var(--color-gold-700); padding: 2px 8px; border-radius: var(--radius-full);">
                           ${s.status}
                         </span>
@@ -1032,7 +1121,7 @@ document.addEventListener('DOMContentLoaded', () => {
                       <div style="font-size: 13px; color: var(--color-forest-800); font-weight: 600; margin-bottom: 12px;">
                         Remaining Sessions: ${s.sessionsRemaining}
                       </div>
-                      <div style="display: flex; gap: 8px;">
+                      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                         <button class="btn btn-primary btn-sm" onclick="navigate('facility', { facilitySlug: '${s.facilityId.replace('fac_', '')}' })">Book with Subscription</button>
                         <button class="btn btn-outline-dark btn-sm" onclick="showToast('Subscription renewed successfully for 30 days.')">Renew</button>
                       </div>
@@ -1044,8 +1133,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             <!-- Upcoming Reservations Preview -->
             <div style="margin-bottom: 36px;">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-                <h3 class="heading-serif" style="font-size: 24px;">Upcoming Reservations</h3>
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px;">
+                <h3 class="heading-serif" style="font-size: clamp(20px, 3.5vw, 24px);">Upcoming Reservations</h3>
                 <button class="btn btn-outline-dark btn-sm" onclick="setDashboardTab('reservations')">View All (${allBookings.length})</button>
               </div>
 
@@ -1055,22 +1144,22 @@ document.addEventListener('DOMContentLoaded', () => {
                   <button class="btn btn-gold btn-sm" style="margin-top: 10px;" onclick="navigate('experiences')">Book an Experience</button>
                 </div>
               ` : `
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px;">
+                <div class="portal-cards-grid">
                   ${activeBookings.slice(0, 2).map(b => `
                     <div class="ticket-pass">
-                      <div class="ticket-header">
+                      <div class="ticket-header" style="gap: 8px; flex-wrap: wrap;">
                         <div>
                           <span style="font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.8;">RESERVATION PASS</span>
-                          <h4 style="font-family: var(--font-serif); font-size: 18px;">${b.facilityName}</h4>
+                          <h4 style="font-family: var(--font-serif); font-size: 18px; color: #FFFFFF;">${b.facilityName}</h4>
                         </div>
                         <span style="font-size: 11px; background: var(--color-gold-500); color: var(--color-forest-900); font-weight: 700; padding: 2px 8px; border-radius: var(--radius-full);">
                           ${b.status}
                         </span>
                       </div>
-                      <div class="ticket-body">
+                      <div class="ticket-body" style="padding: 18px;">
                         <div style="font-size: 13px; margin-bottom: 6px;">📅 <strong>${b.date}</strong> at <strong>${b.time}</strong></div>
                         <div style="font-size: 12px; color: var(--color-stone-500); margin-bottom: 12px;">Ref: ${b.id} • ${b.serviceName}</div>
-                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
                           <button class="btn btn-outline-dark btn-sm" onclick="openPassModal('${b.id}')">📱 View QR Pass</button>
                           <button class="btn btn-outline-dark btn-sm" onclick="setDashboardTab('reservations')">Manage</button>
                         </div>
@@ -1083,11 +1172,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
             <!-- Recent Transaction Record Preview -->
             <div>
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-                <h3 class="heading-serif" style="font-size: 24px;">Recent Transaction Record</h3>
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px;">
+                <h3 class="heading-serif" style="font-size: clamp(20px, 3.5vw, 24px);">Recent Transaction Record</h3>
                 <button class="btn btn-outline-dark btn-sm" onclick="setDashboardTab('transactions')">View Full Record</button>
               </div>
-              <div style="background: #FFFFFF; border-radius: var(--radius-xl); border: 1px solid var(--color-stone-300); overflow: hidden;">
+              <div class="desktop-table-wrap">
                 <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
                   <tr style="background: var(--color-ivory-100); border-bottom: 1px solid var(--color-stone-300); text-align: left;">
                     <th style="padding: 12px 18px;">Date</th>
@@ -1107,27 +1196,44 @@ document.addEventListener('DOMContentLoaded', () => {
                   `).join('')}
                 </table>
               </div>
+              <div class="mobile-cards-list">
+                ${transactions.slice(0, 4).map(t => `
+                  <div class="mobile-ledger-card">
+                    <div class="mobile-ledger-top">
+                      <span style="font-size: 11px; color: var(--color-stone-500);">${t.timestamp.split('T')[0]}</span>
+                      <span style="font-family: var(--font-mono); font-size: 11px; color: var(--color-stone-500);">${t.id}</span>
+                    </div>
+                    <strong style="font-size: 14px; color: var(--color-forest-900);">${t.description}</strong>
+                    <div class="mobile-ledger-bottom">
+                      <span style="font-size: 11px; color: var(--color-stone-500);">${t.paymentMethod || 'ABcube Ledger'}</span>
+                      <span style="font-family: var(--font-mono); font-weight: 700; font-size: 15px; color: ${t.direction === 'CREDIT' ? 'var(--color-emerald)' : 'var(--color-charcoal)'};">
+                        ${t.direction === 'CREDIT' ? '+' : '-'}₦${t.amount.toLocaleString()}
+                      </span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
             </div>
           ` : ''}
 
           <!-- TAB 2: WALLET (OPTION 1) -->
           ${currentDashboardTab === 'wallet' ? `
             <div>
-              <div style="background: var(--color-forest-850); color: #FFFFFF; border-radius: var(--radius-2xl); padding: 36px; margin-bottom: 32px; border: 1.5px solid var(--color-gold-500);">
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px;">
+              <div style="background: var(--color-forest-850); color: #FFFFFF; border-radius: var(--radius-2xl); padding: clamp(20px, 4vw, 36px); margin-bottom: 32px; border: 1.5px solid var(--color-gold-500);">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 24px;">
                   <div>
                     <span style="font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--color-gold-400);">Available Stored Funds</span>
-                    <div style="font-family: var(--font-mono); font-size: 42px; font-weight: 700; color: #FFFFFF; margin-top: 4px;">
+                    <div style="font-family: var(--font-mono); font-size: clamp(26px, 6vw, 42px); font-weight: 700; color: #FFFFFF; margin-top: 4px; word-break: break-word;">
                       ₦${user.walletBalance.toLocaleString()}.00
                     </div>
                   </div>
-                  <div style="text-align: right;">
+                  <div>
                     <span style="font-size: 12px; color: var(--color-stone-400);">Rail:</span>
                     <div style="font-size: 13px; color: var(--color-emerald); font-weight: 600;">Paystack &amp; NIP Verified</div>
                   </div>
                 </div>
 
-                <div style="display: flex; gap: 14px; flex-wrap: wrap;">
+                <div style="display: flex; gap: 12px; flex-wrap: wrap;">
                   <button class="btn btn-gold btn-lg" onclick="openFundModal()">
                     + Add Money to Wallet
                   </button>
@@ -1140,18 +1246,18 @@ document.addEventListener('DOMContentLoaded', () => {
               <!-- Stored Value Card Graphic -->
               <div style="margin-bottom: 32px;">
                 <h3 class="heading-serif" style="font-size: 22px; margin-bottom: 14px;">ABcube Stored Value Card</h3>
-                <div class="digital-card-preview" style="max-width: 480px;">
-                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
-                    <span style="font-family: var(--font-serif); font-size: 22px; font-weight: 700; color: #FFFFFF; letter-spacing: 0.05em;">ABCUBE</span>
+                <div class="digital-card-preview" style="max-width: 480px; padding: clamp(20px, 4vw, 32px);">
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;">
+                    <span style="font-family: var(--font-serif); font-size: clamp(18px, 4vw, 22px); font-weight: 700; color: #FFFFFF; letter-spacing: 0.05em;">ABCUBE</span>
                     <span style="background: rgba(185, 154, 98, 0.2); border: 1px solid var(--color-gold-500); color: var(--color-gold-300); padding: 3px 8px; border-radius: var(--radius-full); font-size: 10px;">
                       DIGITAL PASS
                     </span>
                   </div>
                   <div style="font-size: 11px; color: var(--color-stone-400); text-transform: uppercase; letter-spacing: 0.1em;">Balance Available</div>
-                  <div style="font-family: var(--font-mono); font-size: 30px; font-weight: 700; color: var(--color-gold-300); margin: 4px 0 20px;">
+                  <div style="font-family: var(--font-mono); font-size: clamp(22px, 5vw, 30px); font-weight: 700; color: var(--color-gold-300); margin: 4px 0 18px; word-break: break-word;">
                     ₦${user.walletBalance.toLocaleString()}.00
                   </div>
-                  <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--color-ivory-200);">
+                  <div style="display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--color-ivory-200);">
                     <div>
                       <span style="display: block; font-size: 10px; text-transform: uppercase; color: var(--color-stone-400);">Card Holder</span>
                       <span>${user.name}</span>
@@ -1166,11 +1272,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
               <!-- Wallet Transaction Activity -->
               <div>
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px;">
                   <h3 class="heading-serif" style="font-size: 22px;">Recent Wallet Activity</h3>
                   <button class="btn btn-outline-dark btn-sm" onclick="setDashboardTab('transactions')">View Full Transaction Record</button>
                 </div>
-                <div style="background: #FFFFFF; border-radius: var(--radius-xl); border: 1px solid var(--color-stone-300); overflow: hidden;">
+                <div class="desktop-table-wrap">
                   <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
                     <tr style="background: var(--color-ivory-100); border-bottom: 1px solid var(--color-stone-300); text-align: left;">
                       <th style="padding: 12px 16px;">Date</th>
@@ -1190,6 +1296,23 @@ document.addEventListener('DOMContentLoaded', () => {
                     `).join('')}
                   </table>
                 </div>
+                <div class="mobile-cards-list">
+                  ${transactions.slice(0, 5).map(t => `
+                    <div class="mobile-ledger-card">
+                      <div class="mobile-ledger-top">
+                        <span style="font-size: 11px; color: var(--color-stone-500);">${t.timestamp.split('T')[0]}</span>
+                        <span style="font-size: 11px; background: var(--color-ivory-200); padding: 2px 8px; border-radius: var(--radius-full);">${t.paymentMethod || 'ABcube Wallet'}</span>
+                      </div>
+                      <strong style="font-size: 14px; color: var(--color-forest-900);">${t.description}</strong>
+                      <div class="mobile-ledger-bottom">
+                        <span style="font-family: var(--font-mono); font-size: 11px; color: var(--color-stone-500);">${t.id}</span>
+                        <span style="font-family: var(--font-mono); font-weight: 700; font-size: 15px; color: ${t.direction === 'CREDIT' ? 'var(--color-emerald)' : 'var(--color-charcoal)'};">
+                          ${t.direction === 'CREDIT' ? '+' : '-'}₦${t.amount.toLocaleString()}
+                        </span>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
               </div>
             </div>
           ` : ''}
@@ -1199,11 +1322,11 @@ document.addEventListener('DOMContentLoaded', () => {
             <div>
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
                 <div>
-                  <h2 class="heading-serif" style="font-size: 32px;">Transaction Record</h2>
+                  <h2 class="heading-serif section-heading-md">Transaction Record</h2>
                   <p style="font-size: 13px; color: var(--color-stone-500);">Complete audit ledger of wallet funding, service payments, subscriptions, and withdrawals.</p>
                 </div>
-                <div style="display: flex; gap: 12px; align-items: center;">
-                  <select onchange="window.filterTransactions(this.value)" style="padding: 8px 12px; border-radius: var(--radius-md); border: 1px solid var(--color-stone-400); font-size: 13px; background: #fff;">
+                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; width: 100%; max-width: 440px;">
+                  <select onchange="window.filterTransactions(this.value)" style="padding: 8px 12px; border-radius: var(--radius-md); border: 1px solid var(--color-stone-400); font-size: 13px; background: #fff; flex: 1 1 180px; max-width: 100%;">
                     <option value="ALL">All Transaction Types</option>
                     <option value="FUNDING">Wallet Funding</option>
                     <option value="SERVICE_PAYMENT">Service Payments</option>
@@ -1217,7 +1340,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
               </div>
 
-              <div style="background: #FFFFFF; border-radius: var(--radius-xl); border: 1px solid var(--color-stone-300); overflow: hidden;">
+              <!-- Desktop Full Audit Table (>= 768px) -->
+              <div class="desktop-table-wrap">
                 <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
                   <tr style="background: var(--color-ivory-100); border-bottom: 1px solid var(--color-stone-300); text-align: left;">
                     <th style="padding: 14px 18px;">Date</th>
@@ -1247,15 +1371,47 @@ document.addEventListener('DOMContentLoaded', () => {
                   `).join('')}
                 </table>
               </div>
+
+              <!-- Mobile Responsive Transaction Cards (< 768px) -->
+              <div class="mobile-cards-list">
+                ${transactions.map(t => `
+                  <div class="mobile-ledger-card">
+                    <div class="mobile-ledger-top">
+                      <span style="background: var(--color-ivory-200); color: var(--color-forest-800); padding: 3px 9px; border-radius: var(--radius-full); font-size: 10.5px; font-weight: 700;">
+                        ${t.category}
+                      </span>
+                      <span style="font-size: 10px; background: rgba(16, 185, 129, 0.15); color: var(--color-emerald-dark); padding: 3px 8px; border-radius: var(--radius-full); font-weight: 700;">
+                        ${t.status}
+                      </span>
+                    </div>
+                    <div>
+                      <div style="font-weight: 700; font-size: 15px; color: var(--color-forest-900); margin-bottom: 4px;">${t.description}</div>
+                      <div style="font-size: 12px; color: var(--color-stone-500);">
+                        <span>${t.timestamp.replace('T', ' ').slice(0, 16)}</span>
+                        <span> • </span>
+                        <span style="font-family: var(--font-mono); font-weight: 600;">${t.id}</span>
+                      </div>
+                    </div>
+                    <div class="mobile-ledger-bottom">
+                      <div style="font-size: 12px; color: var(--color-stone-500);">
+                        Method: <strong style="color: var(--color-charcoal);">${t.paymentMethod || 'ABcube Ledger'}</strong>
+                      </div>
+                      <div style="font-family: var(--font-mono); font-size: 17px; font-weight: 700; color: ${t.direction === 'CREDIT' ? 'var(--color-emerald)' : 'var(--color-charcoal)'};">
+                        ${t.direction === 'CREDIT' ? '+' : '-'}₦${t.amount.toLocaleString()}
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
             </div>
           ` : ''}
 
           <!-- TAB 4: RESERVATIONS (OPTION 3) -->
           ${currentDashboardTab === 'reservations' ? `
             <div>
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px;">
                 <div>
-                  <h2 class="heading-serif" style="font-size: 32px;">Reservations</h2>
+                  <h2 class="heading-serif section-heading-md">Reservations</h2>
                   <p style="font-size: 13px; color: var(--color-stone-500);">Review and manage upcoming, completed, cancelled, and pending reservations.</p>
                 </div>
                 <button class="btn btn-gold btn-sm" onclick="navigate('experiences')">+ New Reservation</button>
@@ -1272,14 +1428,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
               <div style="display: flex; flex-direction: column; gap: 20px;">
                 ${filteredBookings.length === 0 ? `
-                  <div style="background: #FFFFFF; border-radius: var(--radius-xl); padding: 48px; text-align: center; border: 1px dashed var(--color-stone-400);">
+                  <div style="background: #FFFFFF; border-radius: var(--radius-xl); padding: 36px 20px; text-align: center; border: 1px dashed var(--color-stone-400);">
                     <p style="color: var(--color-stone-500);">No reservations found in this view.</p>
                     <button class="btn btn-gold btn-sm" style="margin-top: 12px;" onclick="navigate('experiences')">Explore Facilities &amp; Book</button>
                   </div>
                 ` : filteredBookings.map(b => `
-                  <div style="background: #FFFFFF; border-radius: var(--radius-xl); border: 1px solid var(--color-stone-300); padding: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
-                    <div>
-                      <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 6px;">
+                  <div style="background: #FFFFFF; border-radius: var(--radius-xl); border: 1px solid var(--color-stone-300); padding: clamp(16px, 3vw, 24px); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+                    <div style="min-width: 0; flex: 1 1 240px;">
+                      <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 6px;">
                         <span style="font-size: 11px; font-family: var(--font-mono); background: rgba(23,60,50,0.1); color: var(--color-forest-800); font-weight: 700; padding: 2px 8px; border-radius: var(--radius-full);">
                           ${b.id}
                         </span>
@@ -1298,7 +1454,7 @@ document.addEventListener('DOMContentLoaded', () => {
                       </div>
                     </div>
 
-                    <div style="display: flex; gap: 8px; align-items: center;">
+                    <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                       <button class="btn btn-primary btn-sm" onclick="openPassModal('${b.id}')">
                         📱 View QR Pass
                       </button>
@@ -1477,70 +1633,106 @@ document.addEventListener('DOMContentLoaded', () => {
   // VIEW: 10. Admin Master Dispatch Grid
   // ==========================================
   function renderAdminGrid() {
-    appContainer.innerHTML = `
-      <div class="container" style="padding: 40px 24px 96px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px;">
-          <div>
-            <span style="font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--color-gold-600); font-weight: bold;">Concierge Terminal</span>
-            <h1 class="heading-serif" style="font-size: 38px;">Master Facility Dispatch Calendar</h1>
-          </div>
-          <div style="display: flex; gap: 12px;">
-            <button class="btn btn-gold" onclick="openScannerModal()">
-              📷 Launch QR Pass Scanner (< 2s Check-In)
-            </button>
-            <button class="btn btn-outline-dark" onclick="navigate('portal-dashboard')">Back to Portal</button>
-          </div>
-        </div>
+    const dispatchRows = [
+      { resource: 'Tennis Court 1 (Clay)', slots: [
+        { time: '07:00', text: 'A. Bello (Checked In)', state: 'checked' },
+        { time: '09:00', text: 'M. Cole (#8942)', state: 'booked' },
+        { time: '18:00', text: 'Dr. Amina Bello (#8941)', state: 'booked' }
+      ]},
+      { resource: 'Tennis Court 2 (Hard)', slots: [
+        { time: '08:00', text: 'K. Adams (#8945)', state: 'booked' },
+        { time: '17:00 - 19:00', text: 'Youth Clinic', state: 'clinic' }
+      ]},
+      { resource: 'Football Pitch 2 (7-a-side)', slots: [
+        { time: '19:00', text: 'Emeka Okafor (Squad)', state: 'booked' }
+      ]},
+      { resource: 'Spa Suite 1 (Therapy)', slots: [
+        { time: '08:00', text: 'Dr. Amina Bello', state: 'checked' }
+      ]}
+    ];
 
-        <div style="background: #FFFFFF; border-radius: var(--radius-xl); border: 1px solid var(--color-stone-300); overflow-x: auto; padding: 24px;">
-          <h3 style="font-size: 18px; margin-bottom: 16px;">Today's Timeline Grid — Saturday, 28 Nov 2026</h3>
-          <table style="width: 100%; border-collapse: collapse; font-size: 12px; text-align: center;">
-            <tr style="background: var(--color-ivory-100); border-bottom: 2px solid var(--color-stone-300);">
-              <th style="padding: 12px; text-align: left; width: 180px;">Resource</th>
-              <th style="padding: 12px;">07:00</th>
-              <th style="padding: 12px;">08:00</th>
-              <th style="padding: 12px;">09:00</th>
-              <th style="padding: 12px;">17:00</th>
-              <th style="padding: 12px;">18:00</th>
-              <th style="padding: 12px;">19:00</th>
-            </tr>
-            <tr style="border-bottom: 1px solid var(--color-stone-300);">
-              <td style="padding: 14px; text-align: left; font-weight: 600;">Tennis Court 1 (Clay)</td>
-              <td style="background: rgba(16, 185, 129, 0.15); color: var(--color-emerald-dark); font-weight: bold;">A. Bello (Checked In)</td>
-              <td style="color: var(--color-stone-400);">Available</td>
-              <td style="background: rgba(23,60,50,0.1);">M. Cole (#8942)</td>
-              <td style="color: var(--color-stone-400);">Available</td>
-              <td style="background: rgba(23,60,50,0.2); font-weight: bold;">Dr. Amina Bello (#8941)</td>
-              <td style="color: var(--color-stone-400);">Available</td>
-            </tr>
-            <tr style="border-bottom: 1px solid var(--color-stone-300);">
-              <td style="padding: 14px; text-align: left; font-weight: 600;">Tennis Court 2 (Hard)</td>
-              <td style="color: var(--color-stone-400);">Available</td>
-              <td style="background: rgba(23,60,50,0.1);">K. Adams (#8945)</td>
-              <td style="color: var(--color-stone-400);">Available</td>
-              <td style="background: rgba(245, 158, 11, 0.2);">Youth Clinic</td>
-              <td style="background: rgba(245, 158, 11, 0.2);">Youth Clinic</td>
-              <td style="color: var(--color-stone-400);">Available</td>
-            </tr>
-            <tr style="border-bottom: 1px solid var(--color-stone-300);">
-              <td style="padding: 14px; text-align: left; font-weight: 600;">Football Pitch 2 (7-a-side)</td>
-              <td style="color: var(--color-stone-400);">Available</td>
-              <td style="color: var(--color-stone-400);">Available</td>
-              <td style="color: var(--color-stone-400);">Available</td>
-              <td style="color: var(--color-stone-400);">Available</td>
-              <td style="color: var(--color-stone-400);">Available</td>
-              <td style="background: rgba(23,60,50,0.2); font-weight: bold;">Emeka Okafor (Squad)</td>
-            </tr>
-            <tr>
-              <td style="padding: 14px; text-align: left; font-weight: 600;">Spa Suite 1 (Therapy)</td>
-              <td style="color: var(--color-stone-400);">Available</td>
-              <td style="background: rgba(16, 185, 129, 0.15); color: var(--color-emerald-dark); font-weight: bold;">Dr. Amina Bello</td>
-              <td style="color: var(--color-stone-400);">Available</td>
-              <td style="color: var(--color-stone-400);">Available</td>
-              <td style="color: var(--color-stone-400);">Available</td>
-              <td style="color: var(--color-stone-400);">Available</td>
-            </tr>
-          </table>
+    appContainer.innerHTML = `
+      <div class="page-section-pad">
+        <div class="container">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 28px;">
+            <div>
+              <span style="font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--color-gold-600); font-weight: bold;">Concierge Terminal</span>
+              <h1 class="heading-serif section-heading-md">Master Facility Dispatch Calendar</h1>
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <button class="btn btn-gold btn-sm" onclick="openScannerModal()">
+                📷 Launch QR Pass Scanner (&lt; 2s Check-In)
+              </button>
+              <button class="btn btn-outline-dark btn-sm" onclick="navigate('portal-dashboard')">Back to Portal</button>
+            </div>
+          </div>
+
+          <div class="desktop-table-wrap" style="padding: 24px;">
+            <h3 style="font-size: 18px; margin-bottom: 16px;">Today's Timeline Grid — Saturday, 28 Nov 2026</h3>
+            <table style="width: 100%; border-collapse: collapse; font-size: 12px; text-align: center;">
+              <tr style="background: var(--color-ivory-100); border-bottom: 2px solid var(--color-stone-300);">
+                <th style="padding: 12px; text-align: left; width: 180px;">Resource</th>
+                <th style="padding: 12px;">07:00</th>
+                <th style="padding: 12px;">08:00</th>
+                <th style="padding: 12px;">09:00</th>
+                <th style="padding: 12px;">17:00</th>
+                <th style="padding: 12px;">18:00</th>
+                <th style="padding: 12px;">19:00</th>
+              </tr>
+              <tr style="border-bottom: 1px solid var(--color-stone-300);">
+                <td style="padding: 14px; text-align: left; font-weight: 600;">Tennis Court 1 (Clay)</td>
+                <td style="background: rgba(16, 185, 129, 0.15); color: var(--color-emerald-dark); font-weight: bold;">A. Bello (Checked In)</td>
+                <td style="color: var(--color-stone-400);">Available</td>
+                <td style="background: rgba(23,60,50,0.1);">M. Cole (#8942)</td>
+                <td style="color: var(--color-stone-400);">Available</td>
+                <td style="background: rgba(23,60,50,0.2); font-weight: bold;">Dr. Amina Bello (#8941)</td>
+                <td style="color: var(--color-stone-400);">Available</td>
+              </tr>
+              <tr style="border-bottom: 1px solid var(--color-stone-300);">
+                <td style="padding: 14px; text-align: left; font-weight: 600;">Tennis Court 2 (Hard)</td>
+                <td style="color: var(--color-stone-400);">Available</td>
+                <td style="background: rgba(23,60,50,0.1);">K. Adams (#8945)</td>
+                <td style="color: var(--color-stone-400);">Available</td>
+                <td style="background: rgba(245, 158, 11, 0.2);">Youth Clinic</td>
+                <td style="background: rgba(245, 158, 11, 0.2);">Youth Clinic</td>
+                <td style="color: var(--color-stone-400);">Available</td>
+              </tr>
+              <tr style="border-bottom: 1px solid var(--color-stone-300);">
+                <td style="padding: 14px; text-align: left; font-weight: 600;">Football Pitch 2 (7-a-side)</td>
+                <td style="color: var(--color-stone-400);">Available</td>
+                <td style="color: var(--color-stone-400);">Available</td>
+                <td style="color: var(--color-stone-400);">Available</td>
+                <td style="color: var(--color-stone-400);">Available</td>
+                <td style="color: var(--color-stone-400);">Available</td>
+                <td style="background: rgba(23,60,50,0.2); font-weight: bold;">Emeka Okafor (Squad)</td>
+              </tr>
+              <tr>
+                <td style="padding: 14px; text-align: left; font-weight: 600;">Spa Suite 1 (Therapy)</td>
+                <td style="color: var(--color-stone-400);">Available</td>
+                <td style="background: rgba(16, 185, 129, 0.15); color: var(--color-emerald-dark); font-weight: bold;">Dr. Amina Bello</td>
+                <td style="color: var(--color-stone-400);">Available</td>
+                <td style="color: var(--color-stone-400);">Available</td>
+                <td style="color: var(--color-stone-400);">Available</td>
+                <td style="color: var(--color-stone-400);">Available</td>
+              </tr>
+            </table>
+          </div>
+
+          <div class="mobile-cards-list">
+            ${dispatchRows.map(row => `
+              <div class="mobile-ledger-card">
+                <strong style="font-family: var(--font-serif); font-size: 18px; color: var(--color-forest-900);">${row.resource}</strong>
+                <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px;">
+                  ${row.slots.map(s => `
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--color-ivory-100); padding: 8px 12px; border-radius: var(--radius-md); font-size: 12px;">
+                      <span style="font-family: var(--font-mono); font-weight: 700;">${s.time}</span>
+                      <span style="font-weight: 600; color: ${s.state === 'checked' ? 'var(--color-emerald-dark)' : 'var(--color-forest-800)'};">${s.text}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
         </div>
       </div>
     `;
@@ -1551,30 +1743,32 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================
   function renderAdminFinance() {
     appContainer.innerHTML = `
-      <div class="container" style="padding: 40px 24px 96px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px;">
-          <div>
-            <span style="font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--color-gold-600); font-weight: bold;">Financial Operations</span>
-            <h1 class="heading-serif" style="font-size: 38px;">Wallet Ledger & Gateway Float Audit</h1>
+      <div class="page-section-pad">
+        <div class="container">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 28px;">
+            <div>
+              <span style="font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--color-gold-600); font-weight: bold;">Financial Operations</span>
+              <h1 class="heading-serif section-heading-md">Wallet Ledger &amp; Gateway Float Audit</h1>
+            </div>
+            <button class="btn btn-outline-dark btn-sm" onclick="navigate('portal-dashboard')">Back to Portal</button>
           </div>
-          <button class="btn btn-outline-dark" onclick="navigate('portal-dashboard')">Back to Portal</button>
-        </div>
 
-        <div class="metrics-row">
-          <div class="kpi-card forest-card">
-            <span style="font-size: 12px; color: var(--color-gold-300);">Total Customer Float Held</span>
-            <div style="font-family: var(--font-mono); font-size: 30px; font-weight: 700; margin: 8px 0;">₦48,250,000.00</div>
-            <span style="font-size: 12px; color: var(--color-ivory-200);">Across 412 customer wallets</span>
-          </div>
-          <div class="kpi-card">
-            <span style="font-size: 12px; color: var(--color-stone-500);">Today's Gateway Deposits</span>
-            <div style="font-family: var(--font-mono); font-size: 30px; font-weight: 700; color: var(--color-emerald); margin: 8px 0;">+₦3,450,000.00</div>
-            <span style="font-size: 12px; color: var(--color-stone-500);">100% Reconciled via Paystack</span>
-          </div>
-          <div class="kpi-card">
-            <span style="font-size: 12px; color: var(--color-stone-500);">Pending Withdrawals (> ₦250k)</span>
-            <div style="font-family: var(--font-mono); font-size: 30px; font-weight: 700; color: var(--color-amber); margin: 8px 0;">1 Request</div>
-            <span style="font-size: 12px; color: var(--color-stone-500);">SLA: Under 2 Hours</span>
+          <div class="metrics-row">
+            <div class="kpi-card forest-card">
+              <span style="font-size: 12px; color: var(--color-gold-300);">Total Customer Float Held</span>
+              <div style="font-family: var(--font-mono); font-size: clamp(22px, 5vw, 30px); font-weight: 700; margin: 8px 0; word-break: break-word;">₦48,250,000.00</div>
+              <span style="font-size: 12px; color: var(--color-ivory-200);">Across 412 customer wallets</span>
+            </div>
+            <div class="kpi-card">
+              <span style="font-size: 12px; color: var(--color-stone-500);">Today's Gateway Deposits</span>
+              <div style="font-family: var(--font-mono); font-size: clamp(22px, 5vw, 30px); font-weight: 700; color: var(--color-emerald); margin: 8px 0; word-break: break-word;">+₦3,450,000.00</div>
+              <span style="font-size: 12px; color: var(--color-stone-500);">100% Reconciled via Paystack</span>
+            </div>
+            <div class="kpi-card">
+              <span style="font-size: 12px; color: var(--color-stone-500);">Pending Withdrawals (&gt; ₦250k)</span>
+              <div style="font-family: var(--font-mono); font-size: clamp(22px, 5vw, 30px); font-weight: 700; color: var(--color-amber); margin: 8px 0;">1 Request</div>
+              <span style="font-size: 12px; color: var(--color-stone-500);">SLA: Under 2 Hours</span>
+            </div>
           </div>
         </div>
       </div>
@@ -1878,7 +2072,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <span style="font-size: 12px; color: var(--color-stone-500);">${booking.tier}</span>
           </div>
 
-          <div style="display: flex; justify-content: space-around; font-size: 13px; background: var(--color-ivory-100); padding: 12px; border-radius: var(--radius-md); margin-bottom: 20px;">
+          <div style="display: flex; justify-content: space-around; flex-wrap: wrap; gap: 12px; font-size: 13px; background: var(--color-ivory-100); padding: 12px; border-radius: var(--radius-md); margin-bottom: 20px;">
             <div>
               <span style="font-size: 11px; color: var(--color-stone-500); display: block;">DATE</span>
               <strong>${booking.date}</strong>
@@ -1925,7 +2119,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </span>
           </div>
 
-          <div style="display: flex; gap: 12px; justify-content: center;">
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
             <button class="btn btn-outline-dark btn-sm" onclick="showToast('Pass added to Apple Wallet!')">
                Add to Apple Wallet
             </button>
@@ -1953,7 +2147,7 @@ document.addEventListener('DOMContentLoaded', () => {
   window.onLoginSubmit = function() {
     loginModal.classList.remove('active');
     isAuthenticated = true;
-    localStorage.setItem('abcube_auth', 'true');
+    safeStorage.set('abcube_auth', 'true');
     showToast(`Welcome back, ${store.currentUser.name}!`);
     navigate('home');
   };
@@ -1963,14 +2157,14 @@ document.addEventListener('DOMContentLoaded', () => {
     signupModal.classList.remove('active');
     store.currentUser.name = name;
     isAuthenticated = true;
-    localStorage.setItem('abcube_auth', 'true');
+    safeStorage.set('abcube_auth', 'true');
     showToast(`Welcome to ABcube, ${name}! Your account is active.`);
     navigate('home');
   };
 
   window.onLogout = function() {
     isAuthenticated = false;
-    localStorage.removeItem('abcube_auth');
+    safeStorage.remove('abcube_auth');
     showToast('You have been securely signed out. Returning to Welcome screen.');
     navigate('welcome');
   };
